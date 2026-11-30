@@ -1,5 +1,10 @@
 # Cisco ISR 1905 — Gateway seguro e monitorado para rede doméstica / laboratório
 
+![Cisco IOS](https://img.shields.io/badge/Cisco_IOS-15.1-1BA0D7?logo=cisco&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Netmiko](https://img.shields.io/badge/Netmiko-4.3%2B-2E8B57)
+![License](https://img.shields.io/badge/License-MIT-green)
+
 Projeto de implementação de um **roteador de borda corporativo** (Cisco ISR G2 1905) como gateway de uma rede doméstica que também funciona como ambiente de estudo. O foco é **segurança em camadas e observabilidade**, extraindo o máximo de um equipamento com licença básica (**ipbasek9**, sem pacote de segurança).
 
 > Configuração publicada **sanitizada**: senhas, hashes, MACs, serial e credenciais SNMP foram removidos automaticamente pelo script [`scripts/sanitize.py`](scripts/sanitize.py).
@@ -9,15 +14,46 @@ Projeto de implementação de um **roteador de borda corporativo** (Cisco ISR G2
 ## Arquitetura
 
 ```mermaid
-flowchart LR
-    NET((Internet)) --- MODEM[Modem da operadora<br/>rede 192.168.1.0/24]
-    MODEM ---|Gi0/0 · DHCP · NAT| R[Cisco ISR 1905<br/>IOS 15.1 · ipbasek9]
-    R ---|Gi0/1 · 192.168.10.1/24| AP1[TP-Link WR940N<br/>modo AP]
-    R -.->|Gi0/1.30 · 802.1Q · 192.168.30.1/24| GUEST[Rede de convidados]
-    AP1 --- AP2[UniFi AP Outdoor+<br/>PoE passivo 48 V]
-    AP1 --- LAN[Dispositivos da casa]
-    LAN --- AG[Agente de monitoramento<br/>syslog · NetFlow · SNMPv3]
-    AG ==>|HTTPS + token| SIEM[(Plataforma NetGuard<br/>SIEM / NOC)]
+flowchart TB
+    NET((Internet))
+
+    subgraph BORDA["Borda"]
+        MODEM[Modem da operadora<br/>rede 192.168.1.0/24]
+        R[Cisco ISR 1905<br/>IOS 15.1 · ipbasek9]
+    end
+
+    subgraph LAN["LAN · 192.168.10.0/24"]
+        AP1[TP-Link WR940N<br/>modo AP]
+        AP2[UniFi AP Outdoor+<br/>PoE passivo 48 V]
+        DEV[Dispositivos da casa]
+        AG[Agente de monitoramento<br/>syslog · NetFlow · SNMPv3]
+    end
+
+    subgraph GUEST["Convidados · VLAN 30"]
+        G[Rede de convidados<br/>192.168.30.0/24 · só internet]
+    end
+
+    SIEM[(Plataforma NetGuard<br/>SIEM / NOC)]
+
+    NET --- MODEM
+    MODEM ---|Gi0/0 · DHCP · NAT| R
+    R ---|Gi0/1 · 192.168.10.1/24| AP1
+    R -.->|Gi0/1.30 · 802.1Q · 192.168.30.1/24| G
+    AP1 --- AP2
+    AP1 --- DEV
+    DEV --- AG
+    AG ==>|HTTPS + token| SIEM
+
+    classDef wan fill:#fdecea,stroke:#c0392b,color:#000
+    classDef core fill:#e8f0fe,stroke:#1a73e8,color:#000
+    classDef lan fill:#e6f4ea,stroke:#1e8e3e,color:#000
+    classDef guest fill:#fef7e0,stroke:#f9ab00,color:#000
+    classDef mon fill:#f3e8fd,stroke:#8e24aa,color:#000
+    class NET,MODEM wan
+    class R core
+    class AP1,AP2,DEV lan
+    class G guest
+    class AG,SIEM mon
 ```
 
 | Item | Detalhe |
