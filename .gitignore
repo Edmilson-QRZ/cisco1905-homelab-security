@@ -1,0 +1,5 @@
+# Cópias brutas da configuração (contêm senhas/hashes) — NUNCA versionar
+backups/
+.env
+__pycache__/
+*.pyc
