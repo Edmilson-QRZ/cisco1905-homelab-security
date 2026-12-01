@@ -18,6 +18,8 @@ Internet ── Modem da operadora (bridge indisponível, rede 192.168.1.0/24)
 
 O modem da operadora não permite modo bridge nem acesso administrativo. Por isso o Cisco recebe IP privado na WAN (duplo NAT) e assume o papel de **gateway, firewall e servidor DHCP** da rede interna. Os APs operam apenas como pontos de acesso (sem DHCP/NAT próprios).
 
+![Painel traseiro do Cisco 1905 com as interfaces usadas](../imagens/cisco-1905-interfaces.jpg)
+
 ## Endereçamento
 
 | Rede | Interface | Gateway | DHCP | Uso |

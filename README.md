@@ -5,9 +5,21 @@
 ![Netmiko](https://img.shields.io/badge/Netmiko-4.3%2B-2E8B57)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
+![Cisco 1905 e access point em operação](imagens/capa.jpg)
+
 Projeto de implementação de um **roteador de borda corporativo** (Cisco ISR G2 1905) como gateway de uma rede doméstica que também funciona como ambiente de estudo. O foco é **segurança em camadas e observabilidade**, extraindo o máximo de um equipamento com licença básica (**ipbasek9**, sem pacote de segurança).
 
 > Configuração publicada **sanitizada**: senhas, hashes, MACs, serial e credenciais SNMP foram removidos automaticamente pelo script [`scripts/sanitize.py`](scripts/sanitize.py).
+
+## Destaques
+
+| Área | O que foi feito |
+|---|---|
+| **Firewall stateful sem licença de segurança** | ACL reflexiva + default deny com log + anti-spoofing |
+| **Defesa em camadas** | Segmentação de convidados, uRPF, gerência só pela LAN, bloqueio de força bruta, SNMPv3 authPriv |
+| **Observabilidade** | Monitor de WAN via EEM, NetFlow v5, syslog e SNMPv3 integrados a um SIEM próprio |
+| **Automação** | Backup por SSH (Netmiko) com sanitização e versionamento no Git |
+| **Validado em operação** | 4.024 pacotes não solicitados descartados em ~43 h, 0 pacotes forjados, nenhum serviço exposto |
 
 ---
 
@@ -102,10 +114,34 @@ Sem `securityk9` não há Zone-Based Firewall nem CBAC. A inspeção com estado 
 
 ---
 
+## Resultados em operação
+
+Leitura dos contadores do roteador em 30/11/2026, cerca de 43 horas após a ativação do firewall.
+
+| Controle | Contador | Leitura |
+|---|---|---|
+| Default deny da WAN | 4.024 pacotes descartados e registrados | Respostas tardias de sessões já encerradas; nenhuma tentativa de acesso a serviço interno |
+| Broadcast da rede do modem | 1.415 descartados **sem log** | Ruído conhecido, isolado para não poluir o SIEM |
+| Anti-spoofing | 0 | Nenhum pacote com origem forjada |
+| Respostas ICMP liberadas | 16.426 | Quase todas do monitor de WAN (3 pings a cada 30 s) |
+| Sincronização NTP | 778 / 777 | Relógio coerente para logs e leases |
+| Disponibilidade do roteador | 1 dia e 23 h sem reinício não planejado | `show version` |
+
+**Contadores do firewall, uRPF e estado do monitor de WAN:**
+
+![Contadores da ACL WAN-ENTRADA, uRPF ativo e WAN_STATE UP](evidencias/03-wan-entrada-contadores.png)
+
+**Plataforma de monitoramento (NetGuard) com os dispositivos da rede:**
+
+![Dashboard do NetGuard](evidencias/09-netguard-dashboard.png)
+
+Mais evidências e o roteiro completo de validação: [`docs/04-validacao.md`](docs/04-validacao.md).
+
 ## Estrutura do repositório
 
 ```
 configs/        configuração sanitizada do roteador
+imagens/        fotos do equipamento
 docs/           arquitetura, segurança, monitoramento, validação, decisões
 evidencias/     prints de validação
 scripts/        backup automatizado e sanitização

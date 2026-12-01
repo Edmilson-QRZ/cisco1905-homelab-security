@@ -2,7 +2,7 @@
 
 Prints dos comandos de validação ([docs/04-validacao.md](../docs/04-validacao.md)). Antes de adicionar um print, confira que ele **não mostra**: senhas, hashes, MACs, número de série, IP público, nomes de pessoas ou nomes de host/IPs de servidores externos.
 
-Sugestão de nomes:
+Incluídas: `03-wan-entrada-contadores.png` e `09-netguard-dashboard.png`. Sugestão de nomes para as demais:
 
 | Arquivo | Conteúdo |
 |---|---|
