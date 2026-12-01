@@ -4,6 +4,7 @@
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
 ![Netmiko](https://img.shields.io/badge/Netmiko-4.3%2B-2E8B57)
 ![License](https://img.shields.io/badge/License-MIT-green)
+[![CI](https://github.com/Edmilson-QRZ/cisco1905-homelab-security/actions/workflows/ci.yml/badge.svg)](https://github.com/Edmilson-QRZ/cisco1905-homelab-security/actions/workflows/ci.yml)
 
 ![Cisco 1905 e access point em operação](imagens/capa.jpg)
 
@@ -142,7 +143,8 @@ Mais evidências e o roteiro completo de validação: [`docs/04-validacao.md`](d
 - Monitor de WAN com dois destinos de teste (ex.: 8.8.8.8 e 1.1.1.1), eliminando falso positivo quando um único destino não responde
 - Filtro de saída (egress) na `WAN-SAIDA`, liberando apenas os protocolos usados pela rede
 - Varredura externa documentada (`nmap`) contra o roteador, como evidência de superfície de ataque mínima
-- Caso de uso de detecção ponta a ponta: varredura simulada → log da ACL → syslog → alerta no NetGuard → triagem
+- Caso de uso de detecção ponta a ponta: varredura simulada → log da ACL → syslog → alerta no NetGuard → triagem (roteiro em [`docs/07-roteiro-testes.md`](docs/07-roteiro-testes.md))
+- Ajustes do CIS Benchmark: `exec-timeout` de 10 min, CDP desligado globalmente, linha AUX sem `exec` e AAA (ver [`docs/06-mapeamento-mitre-cis.md`](docs/06-mapeamento-mitre-cis.md))
 
 ## Estrutura do repositório
 
@@ -151,7 +153,9 @@ configs/        configuração sanitizada do roteador
 imagens/        fotos do equipamento
 docs/           arquitetura, segurança, monitoramento, validação, decisões
 evidencias/     prints de validação
-scripts/        backup automatizado e sanitização
+scripts/        backup automatizado, sanitização e checagem de segredos
+tests/          testes do sanitizador
+.github/        CI: checagem de segredos, testes e lint a cada push
 ```
 
 ## Documentação
@@ -161,6 +165,8 @@ scripts/        backup automatizado e sanitização
 3. [Monitoramento: EEM, NetFlow, syslog, SNMPv3 e SIEM](docs/03-monitoramento.md)
 4. [Validação: comandos e resultados esperados](docs/04-validacao.md)
 5. [Decisões de projeto e limitações](docs/05-decisoes-e-limitacoes.md)
+6. [Mapeamento para MITRE ATT&CK e CIS Benchmark](docs/06-mapeamento-mitre-cis.md)
+7. [Roteiro de testes: superfície de ataque e detecção](docs/07-roteiro-testes.md)
 
 ## Backup automatizado
 
@@ -171,6 +177,14 @@ python scripts/backup_config.py          # backup + commit local
 python scripts/backup_config.py --push   # backup + commit + push
 ```
 A senha é pedida no terminal se `CISCO_PASS` não estiver definida. Para rodar periodicamente, agende no Agendador de Tarefas do Windows ou no cron.
+
+As mesmas verificações do CI podem ser rodadas localmente:
+
+```bash
+pip install pytest
+python scripts/check_configs.py   # nenhum segredo em configs/
+python -m pytest -q               # testes do sanitizador
+```
 
 ## Licença
 

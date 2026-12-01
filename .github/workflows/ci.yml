@@ -1,0 +1,37 @@
+name: CI
+
+# Roda a cada push e pull request:
+#  1. procura segredos nas configurações publicadas (configs/*.cfg)
+#  2. testa o sanitizador com uma configuração fictícia cheia de segredos
+#  3. verifica erros de sintaxe e nomes indefinidos no código Python
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificacoes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar ferramentas de teste
+        run: pip install pytest ruff
+
+      - name: Configurações sem segredos
+        run: python scripts/check_configs.py
+
+      - name: Testes do sanitizador
+        run: python -m pytest -q
+
+      - name: Lint (erros de sintaxe e nomes indefinidos)
+        run: ruff check --select E9,F scripts tests
