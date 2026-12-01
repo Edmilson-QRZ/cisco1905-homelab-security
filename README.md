@@ -16,10 +16,10 @@ Projeto de implementação de um **roteador de borda corporativo** (Cisco ISR G2
 | Área | O que foi feito |
 |---|---|
 | **Firewall stateful sem licença de segurança** | ACL reflexiva + default deny com log + anti-spoofing |
-| **Defesa em camadas** | Segmentação de convidados, uRPF, gerência só pela LAN, bloqueio de força bruta, SNMPv3 authPriv |
+| **Defesa em camadas** | uRPF, gerência só pela LAN, bloqueio de força bruta, SNMPv3 authPriv e VLAN de convidados com ACL de isolamento |
 | **Observabilidade** | Monitor de WAN via EEM, NetFlow v5, syslog e SNMPv3 integrados a um SIEM próprio |
 | **Automação** | Backup por SSH (Netmiko) com sanitização e versionamento no Git |
-| **Validado em operação** | 4.024 pacotes não solicitados descartados em ~43 h, 0 pacotes forjados, nenhum serviço exposto |
+| **Validado em operação** | ~43 h de operação: 4.024 pacotes bloqueados pelo default deny, 0 pacotes com origem forjada, NTP e monitor de WAN estáveis |
 
 ---
 
@@ -92,7 +92,7 @@ Sem `securityk9` não há Zone-Based Firewall nem CBAC. A inspeção com estado 
 - **anti-spoofing**: descarte de origens impossíveis vindas da internet (redes internas, loopback, 0/8, link-local, multicast)
 
 ### 3. Segmentação
-- Rede de convidados em VLAN própria; ACL `ISOLA-CONVIDADOS` bloqueia acesso à LAN, à rede do modem e ao SSH — **convidados só têm internet**
+- Rede de convidados em VLAN própria; ACL `ISOLA-CONVIDADOS` bloqueia acesso à LAN, à rede do modem e ao SSH — a política deixa para os convidados **somente o acesso à internet**
 - **uRPF** (`ip verify unicast source reachable-via rx`) nas interfaces internas contra IP falsificado
 
 ### 4. Hardening do plano de gerência
@@ -120,7 +120,7 @@ Leitura dos contadores do roteador em 30/11/2026, cerca de 43 horas após a ativ
 
 | Controle | Contador | Leitura |
 |---|---|---|
-| Default deny da WAN | 4.024 pacotes descartados e registrados | Respostas tardias de sessões já encerradas; nenhuma tentativa de acesso a serviço interno |
+| Default deny da WAN | 4.024 pacotes descartados e registrados | Predominantemente respostas tardias de sessões já encerradas; sem tentativas de acesso a serviços internos nos logs |
 | Broadcast da rede do modem | 1.415 descartados **sem log** | Ruído conhecido, isolado para não poluir o SIEM |
 | Anti-spoofing | 0 | Nenhum pacote com origem forjada |
 | Respostas ICMP liberadas | 16.426 | Quase todas do monitor de WAN (3 pings a cada 30 s) |
@@ -136,6 +136,13 @@ Leitura dos contadores do roteador em 30/11/2026, cerca de 43 horas após a ativ
 ![Dashboard do NetGuard](evidencias/09-netguard-dashboard.png)
 
 Mais evidências e o roteiro completo de validação: [`docs/04-validacao.md`](docs/04-validacao.md).
+
+## Próximos passos
+
+- Monitor de WAN com dois destinos de teste (ex.: 8.8.8.8 e 1.1.1.1), eliminando falso positivo quando um único destino não responde
+- Filtro de saída (egress) na `WAN-SAIDA`, liberando apenas os protocolos usados pela rede
+- Varredura externa documentada (`nmap`) contra o roteador, como evidência de superfície de ataque mínima
+- Caso de uso de detecção ponta a ponta: varredura simulada → log da ACL → syslog → alerta no NetGuard → triagem
 
 ## Estrutura do repositório
 

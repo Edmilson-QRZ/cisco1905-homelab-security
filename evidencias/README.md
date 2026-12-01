@@ -10,7 +10,6 @@ Incluídas: `03-wan-entrada-contadores.png` e `09-netguard-dashboard.png`. Suges
 | `02-sessoes-reflexivas.png` | `show access-lists SESSOES-TCP` |
 | `03-wan-entrada-contadores.png` | `show access-lists WAN-ENTRADA` |
 | `04-log-bloqueios.png` | `show logging \| include IPACCESSLOG` |
-| `05-isolamento-convidados.png` | `show logging \| include ISOLA` após o teste com celular |
 | `06-eem-wan-monitor.png` | `show event manager policy registered` + teste de queda |
 | `07-netflow.png` | `show ip cache flow` |
 | `08-snmpv3.png` | `show snmp user` + `show snmp group` |

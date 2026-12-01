@@ -34,7 +34,3 @@ Reservas DHCP são feitas por **client-identifier** (`01` + MAC), formato usado 
 
 - 2,4 GHz em canais não sobrepostos (1 / 6 / 11) entre os dois APs para evitar interferência co-canal
 - SSIDs separados por função (casa / área externa)
-
-## Observação sobre a VLAN 30
-
-A subinterface 802.1Q e o pool de convidados estão ativos no roteador. A entrega da VLAN até o rádio depende de um switch com suporte a 802.1Q entre o Cisco e o AP — o TP-Link em modo AP descarta quadros marcados. Ver [decisões e limitações](05-decisoes-e-limitacoes.md).
